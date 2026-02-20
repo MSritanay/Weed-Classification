@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}History | Weed AI{% endblock %}
+
+{% block content %}
+
+<div class="py-3">
+
+    <!-- ================= CONFIDENCE CHART ================= -->
+    {% if records %}
+    <div class="card shadow-lg border-0 mb-4">
+        <div class="card-header bg-success text-white fw-semibold">
+            <i class="bi bi-graph-up"></i> Confidence Trend
+        </div>
+        <div class="card-body" style="height:350px;">
+            <canvas id="confidenceChart"></canvas>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- ================= HISTORY TABLE ================= -->
+    <div class="card shadow-lg border-0">
+
+        <div class="card-header bg-success text-white fw-semibold d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-clock-history"></i> Prediction History</span>
+            <span class="badge bg-light text-success px-3 py-2">
+                {{ records|length }} Records
+            </span>
+        </div>
+
+        <div class="card-body p-0">
+
+            {% if records %}
+
+            <table class="table table-hover align-middle mb-0 w-100" style="table-layout: fixed;">
+
+                <thead class="table-light text-center">
+                    <tr>
+                        <th>#</th>
+                        <th>Image</th>
+                        <th>Prediction</th>
+                        <th>Confidence</th>
+                        <th>Date & Time</th>
+                    </tr>
+                </thead>
+
+
+                <tbody class="text-center">
+
+                    {% for row in records %}
+                    <tr>
+                        <td class="fw-semibold">{{ loop.index }}</td>
+
+                        <td>
+                            <span class="badge bg-secondary px-3 py-2">
+                                {{ row[0] }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="badge bg-success px-3 py-2">
+                                {{ row[1] }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% set conf = row[2].replace('%','')|float %}
+                            {% if conf >= 80 %}
+                                <span class="badge bg-success px-3 py-2">{{ row[2] }}</span>
+                            {% elif conf >= 50 %}
+                                <span class="badge bg-warning text-dark px-3 py-2">{{ row[2] }}</span>
+                            {% else %}
+                                <span class="badge bg-danger px-3 py-2">{{ row[2] }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="text-muted text-nowrap">
+                            {{ row[3] }}
+                        </td>
+
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+            {% else %}
+
+            <!-- Empty State -->
+            <div class="text-center py-5">
+                <h5 class="text-muted mb-3">No prediction history found</h5>
+                <a href="/" class="btn btn-success px-4">
+                    Upload Image
+                </a>
+            </div>
+
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+
+<!-- ================= CHART SCRIPT ================= -->
+{% if records %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const canvas = document.getElementById("confidenceChart");
+    if (!canvas) return;
+
+    const labels = [
+        {% for row in records %}
+            "{{ row[3] }}",
+        {% endfor %}
+    ].reverse();
+
+    const data = [
+        {% for row in records %}
+            {{ row[2].replace('%','') }},
+        {% endfor %}
+    ].reverse();
+
+    new Chart(canvas, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Prediction Confidence (%)',
+                data: data,
+                borderColor: '#198754',
+                backgroundColor: 'rgba(25, 135, 84, 0.15)',
+                tension: 0.4,
+                fill: true,
+                pointRadius: 4,
+                pointBackgroundColor: '#198754'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true
+                }
+            },
+            scales: {
+                y: {
+                    min: 0,
+                    max: 100,
+                    title: {
+                        display: true,
+                        text: 'Confidence (%)'
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Result | Weed AI{% endblock %}
+
+{% block content %}
+
+<div class="row g-4">
+
+    <!-- ================= IMAGE PREVIEW ================= -->
+    <div class="col-md-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-success text-white fw-bold">
+                <i class="bi bi-image"></i> Uploaded Image
+            </div>
+            <div class="card-body text-center">
+                <img src="{{ url_for('uploaded_file', filename=image_filename) }}"
+                     class="img-fluid rounded"
+                     alt="Uploaded Plant Image">
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= PREDICTION SUMMARY ================= -->
+    <div class="col-md-8">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-success text-white fw-bold">
+                <i class="bi bi-bar-chart"></i> Prediction Result
+            </div>
+
+            <div class="card-body">
+
+                <h4 class="text-success fw-bold mb-2">
+                    {{ prediction }}
+                </h4>
+
+                <p class="mb-2">
+                    <strong>Type:</strong>
+                    <span class="badge bg-info text-dark">
+                        {{ details.type }}
+                    </span>
+                </p>
+
+                <!-- Confidence Bar -->
+                <p class="mb-1 fw-semibold">Confidence</p>
+                <div class="progress mb-3" style="height: 22px;">
+                    <div class="progress-bar bg-success fw-bold"
+                         role="progressbar"
+                         style="width: {{ confidence }};">
+                        {{ confidence }}
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="card mb-2 border-start border-success border-4">
+                    <div class="card-body">
+                        <strong>Description:</strong><br>
+                        {{ details.description }}
+                    </div>
+                </div>
+
+                <!-- Damage -->
+                <div class="card mb-2 border-start border-danger border-4">
+                    <div class="card-body">
+                        <strong>Impact / Damage:</strong><br>
+                        {{ details.damage }}
+                    </div>
+                </div>
+
+                <!-- Control -->
+                <div class="card border-start border-warning border-4">
+                    <div class="card-body">
+                        <strong><i class="bi bi-shield-check"></i> Control Suggestions:</strong>
+                        {{ details.control }}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Back Button -->
+<div class="text-center mt-4">
+    <a href="/" class="btn btn-outline-success">
+        ⬅ Predict Another Image
+    </a>
+</div>
+
+{% endblock %}

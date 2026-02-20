@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Weed AI{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-10">
+
+        <div class="card shadow-lg border-0 rounded-4">
+            <div class="card-body text-center">
+
+                <h4 class="fw-bold text-success mb-3">
+                    <i class="bi bi-upload"></i> Upload Plant Image
+                </h4>
+
+
+                <!-- Upload Form -->
+                <form action="/predict" method="post" enctype="multipart/form-data" onsubmit="showLoader()">
+
+                    <!-- File Input -->
+                    <input
+                        class="form-control mb-3"
+                        type="file"
+                        name="image"
+                        accept="image/*"
+                        onchange="previewImage(event)"
+                        required
+                    >
+
+                    <!-- Image Preview -->
+                    <img
+                        id="imagePreview"
+                        class="img-fluid rounded mb-3 d-none"
+                        style="max-height: 250px;"
+                    >
+
+                    <!-- Predict Button -->
+                    <button id="predictBtn" class="btn btn-success w-100">
+                        <i class="bi bi-cpu"></i> Predict Weed / Crop
+                    </button>
+
+                    <!-- Loader -->
+                    <div id="loader" class="d-none mt-3">
+                        <div class="spinner-border text-success" role="status"></div>
+                        <p class="mt-2 mb-0">Predicting...</p>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- JS for Image Preview & Loader -->
+<script>
+function previewImage(event) {
+    const img = document.getElementById("imagePreview");
+    img.src = URL.createObjectURL(event.target.files[0]);
+    img.classList.remove("d-none");
+}
+
+function showLoader() {
+    document.getElementById("predictBtn").disabled = true;
+    document.getElementById("loader").classList.remove("d-none");
+}
+</script>
+
+{% endblock %}

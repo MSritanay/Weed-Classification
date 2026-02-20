@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Chatbot | Weed AI{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid px-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white fw-bold">
+                    🤖 Farmer Help Chatbot
+                </div>
+
+                <!-- Chat Area -->
+                <div class="card-body chat-area" id="chat-box" style="height:400px; overflow-y:auto;">
+
+                    <!-- Welcome Message -->
+                    <div class="d-flex justify-content-start mb-3">
+                        <div class="chat-bubble bot-bubble">
+                            Hello 👋<br>
+                            Ask me about weeds, crops, or control methods 🌱
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Input Area -->
+                <div class="card-footer d-flex gap-2">
+                    <input
+                        type="text"
+                        id="user-input"
+                        class="form-control"
+                        placeholder="Type your question..."
+                        required
+                    >
+                    <button class="btn btn-success" onclick="sendMessage()">
+                        Send
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+function sendMessage() {
+    let inputField = document.getElementById("user-input");
+    let message = inputField.value.trim();
+
+    if (message === "") return;
+
+    let chatBox = document.getElementById("chat-box");
+
+    // Add user message
+    chatBox.innerHTML += `
+        <div class="d-flex justify-content-end mb-3">
+            <div class="chat-bubble user-bubble">
+                ${message}
+            </div>
+        </div>
+    `;
+
+    // Scroll down
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    // Send to backend
+    fetch("/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message: message })
+    })
+    .then(response => response.json())
+    .then(data => {
+
+        // Add bot response
+        chatBox.innerHTML += `
+            <div class="d-flex justify-content-start mb-3">
+                <div class="chat-bubble bot-bubble">
+                    ${data.reply}
+                </div>
+            </div>
+        `;
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+    })
+    .catch(error => {
+        chatBox.innerHTML += `
+            <div class="d-flex justify-content-start mb-3">
+                <div class="chat-bubble bot-bubble">
+                    ⚠️ Error contacting AI service.
+                </div>
+            </div>
+        `;
+    });
+
+    inputField.value = "";
+}
+</script>
+
+{% endblock %}
